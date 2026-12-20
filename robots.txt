@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://juanardanaz.github.io/motion-portfolio/sitemap.xml

@@ -98,7 +98,8 @@ ul[role="list"] { list-style: none; margin: 0; padding: 0; }
 }
 .is-loading body { overflow: hidden; }
 .loader__logo, .loader__bar { transition: opacity .5s cubic-bezier(.4, 0, .2, 1), transform .6s cubic-bezier(.4, 0, .2, 1), filter .5s ease; }
-.loader__logo { animation: logo-in .9s cubic-bezier(.22, 1, .36, 1) both; }
+.loader__logo { width: 112px; height: auto; animation: logo-in .9s cubic-bezier(.22, 1, .36, 1) both; }
+@media (min-width: 768px) { .loader__logo { width: 136px; } }
 .loader__logo path {
   fill: rgba(255, 255, 255, 0);
   stroke: #FFFFFF; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round;
@@ -106,7 +107,7 @@ ul[role="list"] { list-style: none; margin: 0; padding: 0; }
   animation: draw 1.4s cubic-bezier(.65, 0, .35, 1) .15s forwards, fill .7s cubic-bezier(.4, 0, .2, 1) 1.35s forwards;
 }
 .loader__logo path + path { animation-delay: .35s, 1.5s; }
-.loader__bar { width: 120px; height: 2px; background: rgba(255,255,255,.12); border-radius: 2px; overflow: hidden; animation: fade-in .6s ease .3s both; }
+.loader__bar { width: 96px; height: 2px; background: rgba(255,255,255,.12); border-radius: 2px; overflow: hidden; animation: fade-in .6s ease .3s both; }
 .loader__bar span { display: block; height: 100%; width: 100%; background: var(--blue); transform-origin: left; transform: scaleX(0); animation: bar 2s cubic-bezier(.65, 0, .35, 1) .25s forwards; }
 .is-leaving .loader { clip-path: inset(0 0 100% 0 round 0 0 50% 50%); }
 .is-leaving .loader__logo { opacity: 0; transform: translateY(-14px) scale(.97); filter: blur(4px); }
@@ -171,8 +172,29 @@ ul[role="list"] { list-style: none; margin: 0; padding: 0; }
   background: var(--paper); color: var(--ink);
   flex-direction: column;
 }
-.menu[open] { display: flex; animation: fade .2s ease; }
-.menu::backdrop { background: rgba(0,0,0,.4); }
+.menu[open] { display: flex; animation: menu-in .42s cubic-bezier(.22, 1, .36, 1) both; }
+.menu::backdrop { background: rgba(0,0,0,.4); animation: fade .3s ease both; }
+.menu.is-closing { animation: menu-out .26s cubic-bezier(.4, 0, 1, 1) forwards; }
+.menu.is-closing::backdrop { animation: fade-out .26s ease forwards; }
+/* items follow the panel with a short stagger */
+.menu[open] :is(.menu__nav a, .menu__cv, .menu__foot) { animation: menu-item .5s cubic-bezier(.22, 1, .36, 1) both; }
+.menu[open] .menu__nav a:nth-child(1) { animation-delay: .06s; }
+.menu[open] .menu__nav a:nth-child(2) { animation-delay: .11s; }
+.menu[open] .menu__nav a:nth-child(3) { animation-delay: .16s; }
+.menu[open] .menu__cv { animation-delay: .21s; }
+.menu[open] .menu__foot { animation-delay: .26s; }
+.menu.is-closing :is(.menu__nav a, .menu__cv, .menu__foot) { animation: none; }
+/* no page scrollbar behind the open menu, and none inside it */
+html:has(.menu[open]), html.menu-open { overflow: hidden; }
+.menu { scrollbar-width: none; }
+.menu::-webkit-scrollbar { display: none; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-18px); } }
+@keyframes menu-out { to { opacity: 0; transform: translateY(-12px); } }
+@keyframes menu-item { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fade-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .menu[open], .menu[open] :is(.menu__nav a, .menu__cv, .menu__foot), .menu.is-closing { animation: none; }
+}
 .menu__top { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; }
 .menu__top .logo { color: var(--blue); }
 .menu .menu-btn { background: var(--ink); color: #fff; }

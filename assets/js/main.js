@@ -91,8 +91,10 @@
     var opener = document.querySelector('[data-menu-open]');
     var root = document.documentElement;
     var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var after = null;
     function finish() {
       dlg.classList.remove('is-closing'); dlg.close(); root.classList.remove('menu-open');
+      if (after) { var fn = after; after = null; fn(); }
     }
     function closeMenu() {
       if (!dlg.open || dlg.classList.contains('is-closing')) return;
@@ -107,7 +109,23 @@
     dlg.querySelector('[data-menu-close]').addEventListener('click', closeMenu);
     dlg.addEventListener('cancel', function (e) { e.preventDefault(); closeMenu(); });
     dlg.querySelectorAll('[data-menu-link]').forEach(function (a) {
-      a.addEventListener('click', closeMenu);
+      a.addEventListener('click', function (e) {
+        // Close first, then go: closing returns focus to the menu button
+        // and would otherwise undo the jump to the section.
+        e.preventDefault();
+        var url = new URL(a.href, location.href);
+        var samePage = url.pathname === location.pathname && url.hash;
+        after = function () {
+          var target = samePage && document.getElementById(url.hash.slice(1));
+          if (target) {
+            target.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' });
+            history.pushState(null, '', url.hash);
+          } else {
+            location.href = url.href;
+          }
+        };
+        closeMenu();
+      });
     });
     window.matchMedia('(min-width: 1024px)').addEventListener('change', function (m) { if (m.matches && dlg.open) finish(); });
   }
